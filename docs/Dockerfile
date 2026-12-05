@@ -54,7 +54,8 @@ RUN --mount=type=secret,id=app_env,target=/app/docs/.env.production.local,requir
 
 FROM nginxinc/nginx-unprivileged:alpine
 USER root
-RUN apk add --no-cache nodejs
+# Distribution security fixes reach the Alpine repositories before the nginx image is rebuilt with them.
+RUN apk upgrade --no-cache && apk add --no-cache nodejs
 USER nginx
 COPY --link docs/vps/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --link --from=build /app/docs/vps/dist/content-security-policy.conf /etc/nginx/cvfile/content-security-policy.conf
