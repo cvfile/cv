@@ -38,6 +38,10 @@ services:
     mem_limit: 64m
     cpus: 0.25
     stop_grace_period: 15s
+    # Checked every 2 minutes once running, since each check starts a process in the container: at 15 s,
+    # the checks of 30 containers weighed on the VPS, whose CPU Hostinger capped on 8 December 2026.
+    # During start_period a check runs every start_interval, so a deploy sees a healthy release within
+    # seconds, and 2 failed checks in a row mark the container unhealthy.
     healthcheck:
       test:
         - CMD
@@ -45,10 +49,11 @@ services:
         - --quiet
         - --spider
         - http://127.0.0.1:8080/healthz
-      interval: 15s
+      interval: 120s
       timeout: 5s
-      retries: 3
+      retries: 2
       start_period: 10s
+      start_interval: 5s
 
   api:
     <<: *hardened
@@ -64,6 +69,10 @@ services:
     mem_limit: 160m
     cpus: 0.25
     stop_grace_period: 10s
+    # Checked every 2 minutes once running, since each check starts a process in the container: at 15 s,
+    # the checks of 30 containers weighed on the VPS, whose CPU Hostinger capped on 8 December 2026.
+    # During start_period a check runs every start_interval, so a deploy sees a healthy release within
+    # seconds, and 2 failed checks in a row mark the container unhealthy.
     healthcheck:
       test:
         - CMD
@@ -71,7 +80,8 @@ services:
         - --quiet
         - --spider
         - http://127.0.0.1:8787/healthz
-      interval: 15s
+      interval: 120s
       timeout: 5s
-      retries: 3
+      retries: 2
       start_period: 10s
+      start_interval: 5s
