@@ -95,7 +95,7 @@
     "pdf-lib": "^1.17.1",
     "tsup": "^8.3.0",
     "typescript": "^5.6.0",
-    "vitest": "^2.1.0"
+    "vitest": "^3.2.7"
   },
   "peerDependencies": {
     "express": "^4 || ^5",
