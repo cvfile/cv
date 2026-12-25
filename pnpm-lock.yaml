@@ -45,11 +45,11 @@ importers:
         specifier: ^1.32.2
         version: 1.32.2(zod@3.25.76)
       '@tensorpass/aiconnect':
-        specifier: 0.1.10
-        version: 0.1.10
+        specifier: 0.1.27
+        version: 0.1.27
       '@tensorpass/aiconnect-react':
-        specifier: 0.1.10
-        version: 0.1.10(react@19.3.1)
+        specifier: 0.1.27
+        version: 0.1.27(react@19.3.1)
       astro:
         specifier: ^5.0.0
         version: 5.18.1(@types/node@22.19.18)(rollup@4.60.3)(typescript@5.9.3)(yaml@2.9.1)
@@ -1461,16 +1461,16 @@ packages:
   '@shikijs/vscode-textmate@10.0.2':
     resolution: {integrity: sha512-83yeghZ2xxin3Nj8z1NMd/NCuca+gsYXswywDy5bHvwlWL8tpTQmzGeUuHd9FC3E/SBEMvzJRwWEOz5gGes9Qg==}
 
-  '@tensorpass/aiconnect-design@0.1.10':
-    resolution: {integrity: sha512-P4VCJN9iN/jMdJZlKQyNW7n198IBG0yUqaFnB5o1e8YHcXoNVku5s/0OmG0v3nOyUqPqbYXt52sa/7eLbJ9s4g==}
+  '@tensorpass/aiconnect-design@0.1.27':
+    resolution: {integrity: sha512-tcK+iB5yC2OAb3nAH1BNN8c7r9KJRQyeJNcFq/BVJV83ZJw4+Eo6RgQftNBzoWSFYC/Nyg6DG5v8ubCd52wVGw==}
 
-  '@tensorpass/aiconnect-react@0.1.10':
-    resolution: {integrity: sha512-tL20FmnogR18p8TqKmnPKZX6NKGeIJGpDlcmxBlHMwxKM95qK2/Sgk2WBjXgF78+OKWpeD3Ox6cFIqXvdf+L3g==}
+  '@tensorpass/aiconnect-react@0.1.27':
+    resolution: {integrity: sha512-rBaOISa17p/Q50uHtD77klXJAmB046zXXovpeLReF9sGhi24KtwVbqyINJc5S8Pe6eylCV4701hUF7pAddF7Kw==}
     peerDependencies:
       react: '>=19'
 
-  '@tensorpass/aiconnect@0.1.10':
-    resolution: {integrity: sha512-twQpbesfTVF3w1rAW4BANk795il2Oy6BOkTpWZaDIIiZMujKTej99+DDlAmtB8KkSrXxJTGW+DZVlFMglLiQlA==}
+  '@tensorpass/aiconnect@0.1.27':
+    resolution: {integrity: sha512-4XxBsZKW3FuZBcyfJOZD3hvUjY3XZovodgjLoDxBfTsL58yHZPK+QxOndnPPAu9+SJQTqxisKOMV+s5jVzhr3Q==}
     hasBin: true
 
   '@turbo/darwin-64@2.10.2':
@@ -2308,6 +2308,10 @@ packages:
 
   eventsource-parser@3.1.0:
     resolution: {integrity: sha512-kJezFj9YFAMLeORyi7aCLxLbD5/qWMQnoMVlVPyHIll7lgRJCc3JVln9Vgl9nwQi0YkMnhdGTMNn7CkRRAptMg==}
+    engines: {node: '>=18.0.0'}
+
+  eventsource-parser@3.1.1:
+    resolution: {integrity: sha512-EKN1vKAMcZ8MlYMpaNuxN6R9yakzH6uajHcHVTqWJzvu5pWw9DyhbP35HH8MVBQ+dZjAfDxk+A8NiR9KWaXiyQ==}
     engines: {node: '>=18.0.0'}
 
   eventsource@3.0.7:
@@ -5133,17 +5137,18 @@ snapshots:
 
   '@shikijs/vscode-textmate@10.0.2': {}
 
-  '@tensorpass/aiconnect-design@0.1.10': {}
+  '@tensorpass/aiconnect-design@0.1.27': {}
 
-  '@tensorpass/aiconnect-react@0.1.10(react@19.3.1)':
+  '@tensorpass/aiconnect-react@0.1.27(react@19.3.1)':
     dependencies:
-      '@tensorpass/aiconnect': 0.1.10
-      '@tensorpass/aiconnect-design': 0.1.10
+      '@tensorpass/aiconnect': 0.1.27
+      '@tensorpass/aiconnect-design': 0.1.27
       react: 19.3.1
 
-  '@tensorpass/aiconnect@0.1.10':
+  '@tensorpass/aiconnect@0.1.27':
     dependencies:
       '@modelcontextprotocol/client': 2.4.0
+      eventsource-parser: 3.1.1
       pdfjs-dist: 6.5.438
 
   '@turbo/darwin-64@2.10.2':
@@ -6166,6 +6171,8 @@ snapshots:
   eventemitter3@5.0.4: {}
 
   eventsource-parser@3.1.0: {}
+
+  eventsource-parser@3.1.1: {}
 
   eventsource@3.0.7:
     dependencies:
