@@ -16,12 +16,15 @@ describe('inlineScriptHashes', () => {
 });
 
 describe('contentSecurityPolicy', () => {
-  it('allows the hashed scripts, the API, the web sign ins and the Cloudflare beacon', () => {
+  it('allows the hashed scripts, the API, the web sign ins, the Android app and the Cloudflare beacon', () => {
     const policy = contentSecurityPolicy([hashOf('a()')]);
+    const androidApp = Array.from({ length: 10 }, (_, index) => `ws://127.0.0.1:${47760 + index}`).join(' ');
     expect(policy).toContain(`script-src 'self' https://static.cloudflareinsights.com ${hashOf('a()')};`);
     expect(policy).toContain(
-      "connect-src 'self' https://openrouter.ai https://plan.tensorpass.app https://cloudflareinsights.com;",
+      "connect-src 'self' https://openrouter.ai https://plan.tensorpass.app https://cloudflareinsights.com "
+        + `${androidApp};`,
     );
     expect(policy).not.toMatch(/script-src[^;]*'unsafe-(inline|eval)'/);
+    expect(policy).not.toContain('ws://127.0.0.1:*');
   });
 });
