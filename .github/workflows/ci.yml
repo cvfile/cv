@@ -102,7 +102,7 @@ jobs:
       - name: Linux reads the type as a PDF
         if: runner.os == 'Linux'
         run: |
-          sudo apt-get install -y -qq shared-mime-info libglib2.0-bin
+          sudo apt-get install -y -qq shared-mime-info libglib2.0-bin desktop-file-utils
           gio info -a standard::content-type "$SAMPLE" | grep 'application/vnd.cv+pdf'
           cp "$SAMPLE" sample-without-extension
           gio info -a standard::content-type sample-without-extension | grep 'application/pdf'
