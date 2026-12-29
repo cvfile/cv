@@ -33,7 +33,7 @@ builds:
 
 archives:
   - id: cv-archive
-    builds: [cv]
+    ids: [cv]
     name_template: >-
       {{ .ProjectName }}_{{ .Version }}_
       {{- if eq .Os "darwin" }}macos
@@ -43,7 +43,7 @@ archives:
       {{- end }}
     format_overrides:
       - goos: windows
-        format: zip
+        formats: [zip]
     files:
       - LICENSE
       - README.md
@@ -80,10 +80,11 @@ brews:
       owner: cvfile
       name: homebrew-tap
       branch: main
-      # Force the cross-repo PAT explicitly. Without this, GoReleaser falls
-      # back to GITHUB_TOKEN, which in Actions only has write access to the
-      # repo running the workflow — the cross-repo PUT then 403s.
-      token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
+      # A deploy key of the tap. GITHUB_TOKEN writes only to the repository that
+      # runs the workflow, and a personal token expires between two releases.
+      git:
+        url: ssh://git@github.com/cvfile/homebrew-tap.git
+        private_key: "{{ .Env.HOMEBREW_TAP_DEPLOY_KEY }}"
     # Homebrew searches `Formula/`, `HomebrewFormula/`, and the repo root.
     # Pin to Formula/ so the layout matches every other community tap.
     directory: Formula
@@ -104,7 +105,9 @@ scoops:
       owner: cvfile
       name: scoop-bucket
       branch: main
-      token: "{{ .Env.SCOOP_GITHUB_TOKEN }}"
+      git:
+        url: ssh://git@github.com/cvfile/scoop-bucket.git
+        private_key: "{{ .Env.SCOOP_BUCKET_DEPLOY_KEY }}"
     # Standard Scoop community bucket layout puts manifests under bucket/.
     # Without this, GoReleaser writes the manifest to the repo root, which
     # Scoop also accepts but is non-standard.
@@ -115,9 +118,10 @@ scoops:
 
 nfpms:
   - id: cv-deb-rpm
-    builds: [cv]
+    ids: [cv]
     package_name: cvfile
     vendor: cvfile.org
+    maintainer: cvfile.org <security@cvfile.org>
     homepage: "https://cvfile.org"
     description: "CLI for the .cv open file format"
     license: "Apache-2.0"

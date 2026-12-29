@@ -28,7 +28,7 @@ const fakeBackend: EmbeddingBackend = {
 };
 
 const PAYMENTS_MD = [
-  '# Ada Lovelace',
+  '# Élodie Müller 工程師',
   '',
   '## Experience',
   '',
@@ -130,7 +130,8 @@ describe('cvfile MCP server', () => {
     expect(result.searchedFiles).toBe(2);
     expect(result.hits.length).toBeGreaterThan(0);
     expect(result.hits[0].file).toContain('ada.cv');
-    expect(result.hits[0].text).toContain('payments');
+    // The chunk follows a name with multibyte characters, so a cut on characters would shift it.
+    expect(result.hits[0].text).toMatch(/^## Experience\s+Senior Go engineer building payments infrastructure\.$/);
     expect(result.hits[0].score).toBeGreaterThan(0.99);
   });
 

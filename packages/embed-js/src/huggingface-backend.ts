@@ -3,8 +3,8 @@
  *
  * Calls https://router.huggingface.co/hf-inference/models/<model>/pipeline/feature-extraction
  * with HF_TOKEN. For sentence-transformers models (BGE-M3, MiniLM, etc.) the
- * response is already mean-pooled per input — one vector per text. We
- * normalise client-side so cosine math is consistent across backends.
+ * response is already pooled the way the model was trained: one vector per
+ * text. We normalise client-side so cosine math is consistent across backends.
  */
 
 import type { EmbeddingBackend, EmbeddingMatrix } from './types.js';

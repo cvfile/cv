@@ -39,7 +39,7 @@ func TestSearchSemanticOnRealBGEM3(t *testing.T) {
 	fixture := repoFixturePath("packages/embed-js/examples/out/jane-doe-with-bge-m3.cv")
 	data, err := os.ReadFile(fixture)
 	if err != nil {
-		t.Skipf("fixture missing: build via `HF_TOKEN=… npx tsx packages/embed-js/examples/build-with-real-embeddings.ts`")
+		t.Skipf("fixture missing: build via `npx tsx packages/embed-js/examples/build-with-real-embeddings.ts`")
 	}
 	if os.Getenv("HF_TOKEN") == "" && os.Getenv("HUGGINGFACE_TOKEN") == "" {
 		t.Skip("HF_TOKEN not set; skipping live search")

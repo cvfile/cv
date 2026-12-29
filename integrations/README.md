@@ -8,7 +8,7 @@ loader/reader inside other ecosystems.
 | [`langchain-cvfile`](./langchain-cvfile) | LangChain document loader (`CVFileLoader`) | [`pip install langchain-cvfile`](https://pypi.org/project/langchain-cvfile/) |
 | [`llama-index-readers-cvfile`](./llama-index-readers-cvfile) | LlamaIndex reader (`CVFileReader`) | [`pip install llama-index-readers-cvfile`](https://pypi.org/project/llama-index-readers-cvfile/) |
 | [`cvfile-haystack`](./cvfile-haystack) | Haystack 2.x converter (`CVFileToDocument`) | [`pip install cvfile-haystack`](https://pypi.org/project/cvfile-haystack/) |
-| [`docling-cvfile`](./docling-cvfile) | Docling converter (`CvDocumentConverter`) | PyPI release pending |
+| [`docling-cvfile`](./docling-cvfile) | Docling converter (`CvDocumentConverter`) | [`pip install docling-cvfile`](https://pypi.org/project/docling-cvfile/) |
 
 The three loaders:
 

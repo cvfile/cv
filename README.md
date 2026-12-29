@@ -144,7 +144,7 @@ report = validate(cv_bytes)
 cv inspect  resume.cv --json          # metadata, payloads, integrity, embeddings
 cv extract  resume.cv --format md     # md | html | pdf (default: pdf)
 cv validate resume.cv --strict        # conformance + integrity + security checks
-cv search   resume.cv "python kubernetes Lyon" --k 5   # semantic search (needs HF_TOKEN)
+cv search   resume.cv "python kubernetes Lyon" --k 5   # semantic search (needs HF_TOKEN and Hugging Face inference credits)
 ```
 
 ### Go

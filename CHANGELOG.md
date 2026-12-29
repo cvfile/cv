@@ -2,15 +2,23 @@
 
 All notable changes to the `.cv` format and reference tooling are documented here. The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [Unreleased] (`@cvfile/embed` 0.3.3, `@cvfile/mcp` 0.1.0)
 
 ### Added
-- **`docling-cvfile` 0.1.0** converts `.cv` files with Docling from the Markdown or HTML they embed, and hands every other file to Docling.
 - **`@cvfile/mcp` 0.1.0, an MCP server for the format.** AI agents (Claude, Cursor, any MCP client) get five tools over local .cv files: `list_cvs`, `validate_cv`, `read_cv`, `search_cvs`, and `pack_cv`. Semantic search needs no database or index: every .cv file already carries its own vectors, so the server embeds only the query (hosted HF API when `HF_TOKEN` is set, local transformers otherwise), auto-detecting the corpus's embedding model. Run it with `npx -y @cvfile/mcp`.
+
+### Fixed
+- **Local BGE-M3 embeddings load and match the hosted ones.** `@cvfile/embed` never fetched the second weights file of BGE-M3, so the local backend failed to start. It also averaged the token vectors, while BGE-M3 is trained to use the CLS token.
+- **`@cvfile/embed` records `BAAI/bge-m3` by default**, the name of the specification and of the Python SDK. It recorded `Xenova/bge-m3`, which a search across files counted as another model.
+- **A pinned `modelRevision` is the revision the local backend loads.** It was only written in the file.
+- **MCP search returns the exact text of a chunk.** It cut the Markdown on characters, while the format counts UTF-8 bytes, so any accent before a chunk shifted its text.
+- **The sample file of cvfile.org carries real BGE-M3 vectors** in place of placeholders.
+- The CLI release writes to the Homebrew tap and the Scoop bucket with a deploy key of each.
 
 ## [0.3.2] (2026-12-29, Go and site)
 
 ### Added
+- **`docling-cvfile` 0.1.0** converts `.cv` files with Docling from the Markdown or HTML they embed, and hands every other file to Docling.
 - **`cv associate`** declares the `.cv` file type for the user's account on macOS, Windows and Linux, so a double click opens a `.cv` file in the user's PDF viewer. `cv associate --remove` takes the declaration away.
 - **`/create/` starts from a paste.** A copy from Word, Google Docs or a web page keeps its headings, lists, bold and links as Markdown.
 
