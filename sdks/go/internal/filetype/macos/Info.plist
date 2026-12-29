@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The bundle that declares org.cvfile.cv to macOS. The type conforms to com.adobe.pdf and the bundle claims no
+     document, so the user's default PDF viewer opens .cv files. -->
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key>
+  <string>org.cvfile.filetype</string>
+  <key>CFBundleName</key>
+  <string>CV File</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleExecutable</key>
+  <string>cv-file</string>
+  <key>CFBundleShortVersionString</key>
+  <string>1.0</string>
+  <key>UTExportedTypeDeclarations</key>
+  <array>
+    <dict>
+      <key>UTTypeIdentifier</key>
+      <string>org.cvfile.cv</string>
+      <key>UTTypeDescription</key>
+      <string>.cv resume</string>
+      <key>UTTypeReferenceURL</key>
+      <string>https://cvfile.org/spec/</string>
+      <key>UTTypeConformsTo</key>
+      <array>
+        <string>com.adobe.pdf</string>
+      </array>
+      <key>UTTypeTagSpecification</key>
+      <dict>
+        <key>public.filename-extension</key>
+        <array>
+          <string>cv</string>
+        </array>
+        <key>public.mime-type</key>
+        <array>
+          <string>application/vnd.cv+pdf</string>
+        </array>
+      </dict>
+    </dict>
+  </array>
+</dict>
+</plist>

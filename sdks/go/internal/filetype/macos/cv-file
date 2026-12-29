@@ -1,0 +1,3 @@
+#!/bin/sh
+# Opened on its own, the bundle shows the online viewer.
+exec open https://cvfile.org/view/

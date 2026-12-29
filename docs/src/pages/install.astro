@@ -14,14 +14,14 @@ const jsonLd = graph([
 ---
 <Page
   title="Install the .cv CLI and SDKs · cvfile.org"
-  description="Install the cv CLI on macOS, Linux, Windows; or pull the @cvfile/sdk (npm), cvfile (PyPI), or Go SDKs. Web component and server middleware also one command away."
+  description="Install the cv CLI on macOS, Linux, Windows, or pull the @cvfile/sdk (npm), cvfile (PyPI), or Go SDKs. Web component and server middleware also one command away."
 >
   <script type="application/ld+json" slot="head" set:html={jsonLd} />
 
   <div class="doc doc--narrow">
     <header class="page-head">
       <span class="kicker label">§04 / Install</span>
-      <h1>Three languages, one binary, one source of truth.</h1>
+      <h1>Install the CLI and the SDKs.</h1>
       <p>
         The <code>.cv</code> ecosystem ships in JavaScript, Python and Go plus a
         single static CLI. Every surface produces and consumes the same
@@ -33,15 +33,20 @@ const jsonLd = graph([
     <p>One static binary, no runtime dependency.</p>
     <p class="plate-caption">shell · install the cv binary</p>
     <pre><code>{`# macOS / Linux (Homebrew tap)
-brew tap cvfile/tap
-brew install cv
+brew trust cvfile/tap
+brew install cvfile/tap/cv
 
 # Windows (Scoop; WinGet coming soon)
 scoop bucket add cvfile https://github.com/cvfile/scoop-bucket
 scoop install cv
 
-# Anywhere with Go 1.22+
+# Anywhere with Go 1.26+
 go install github.com/cvfile/cv/sdks/go/cmd/cv@latest`}</code></pre>
+    <p>
+      Then run <code>cv associate</code> once: it declares the <code>.cv</code>
+      file type for your account on macOS, Windows or Linux, and a double click
+      opens <code>.cv</code> files in your PDF viewer.
+    </p>
 
     <h2><span class="hx">JS</span> JavaScript / TypeScript</h2>
     <p class="plate-caption">shell · npm packages</p>
@@ -100,7 +105,7 @@ report := cv.Validate(cvBytes, cv.ValidateOptions{Strict: true})`}</code></pre>
     <p>
       Serve a directory of <code>.cv</code> files with full content
       negotiation. Any consumer that asks for <code>text/markdown</code> gets
-      the Markdown back, no special-case handling on either side. This is the
+      the Markdown back. This is the
       integration path for ATS, CRM and recruitment platforms.
     </p>
     <p class="plate-caption">node · python · go</p>

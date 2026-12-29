@@ -49,7 +49,7 @@ const VIEW: AssistantConfig = {
 };
 
 const CREATE: AssistantConfig = {
-  title: 'Draft my Markdown with my AI',
+  title: 'Draft my text from this PDF',
   intro: 'Your PDF\'s text goes to the AI account you connected. cvfile.org receives none of it.',
   placeholder: 'Ask for the draft, or about the format',
   suggestions: [
@@ -58,7 +58,7 @@ const CREATE: AssistantConfig = {
     'Why does the .cv need a Markdown copy?',
   ],
   system: instructions(
-    'On this page the visitor builds a .cv from their PDF resume.',
+    'On this page the visitor builds a .cv: they paste their resume text in step 01 and add its PDF in step 02.',
     'To draft the Markdown copy, call read_pdf_text, then fill_markdown_draft with the whole resume: # for the',
     'name, ## for sections (Summary, Experience, Education, Skills), ### for each role or school, dates in',
     'italics with *, every role, date and bullet kept, no table, no emoji, nothing the PDF does not say, and the',

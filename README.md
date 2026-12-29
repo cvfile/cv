@@ -6,12 +6,12 @@
 [![code license](https://img.shields.io/badge/code-Apache--2.0-green)](./LICENSE)
 [![spec license](https://img.shields.io/badge/spec-CC%20BY%204.0-green)](./spec/cv-1.0.md)
 
-**A `.cv` file is a single resume file that is a printable PDF, a clean Markdown copy for applicant tracking systems, an HTML rendering for the web, and precomputed semantic vectors for AI search, all inside one file that stays in sync and opens with a double click in any PDF reader.**
+**A `.cv` file is a single resume file that is a printable PDF, a clean Markdown copy for applicant tracking systems, an HTML rendering for the web, and precomputed semantic vectors for AI search, all inside one file that any PDF reader displays.**
 
-`.cv` is an open file format (Apache 2.0 code, CC BY 4.0 spec, IANA media type `application/vnd.cv+pdf`). The visual layer is a standard PDF/A-3u, so the file opens in Preview, Adobe Reader, and Chrome on day one. The machine-readable copies (Markdown, HTML, JSON Resume, and BGE-M3 embeddings) ride inside the same file as PDF/A-3 attachments, addressed by XMP metadata in the `cv:` namespace and protected by per-payload SHA-256 integrity digests.
+`.cv` is an open file format (Apache 2.0 code, CC BY 4.0 spec, IANA media type `application/vnd.cv+pdf`). The visual layer is a standard PDF/A-3u, so Preview, Adobe Reader and Chrome display it. The machine-readable copies (Markdown, HTML, JSON Resume, and BGE-M3 embeddings) ride inside the same file as PDF/A-3 attachments, addressed by XMP metadata in the `cv:` namespace and protected by per-payload SHA-256 integrity digests.
 
 ```bash
-brew install cvfile/tap/cv      # CLI (single Go binary)
+brew trust cvfile/tap && brew install cvfile/tap/cv   # CLI (single Go binary)
 pnpm add @cvfile/sdk            # JavaScript / TypeScript
 pip install cvfile             # Python
 go get github.com/cvfile/cv/sdks/go   # Go
@@ -40,22 +40,22 @@ go get github.com/cvfile/cv/sdks/go   # Go
 A `.cv` file is a resume saved once and readable by every consumer in the shape that consumer needs:
 
 - **Humans** open it as a normal PDF and see the design you intended.
-- **Applicant tracking systems (ATS)** read the embedded **Markdown** copy and fill form fields with the right accents and bullet characters, instead of mangling a layout PDF.
-- **Websites** embed it with one tag and expose crawler-readable text (real text, not OCR).
-- **AI agents and RAG pipelines** read the embedded Markdown and the precomputed **BGE-M3 embeddings** directly, with no re-OCR and no re-embedding pass.
+- **Applicant tracking systems (ATS)** that support `.cv` read the embedded **Markdown** copy, with its accents and bullets.
+- **Websites** embed it with one tag and expose text that crawlers read.
+- **AI agents and RAG pipelines** read the embedded Markdown and the precomputed **BGE-M3 embeddings** without running OCR or embeddings again.
 
-One file. You write it once, publish it once, and update it once. Every copy inside stays consistent because they travel together and are integrity-checked.
+The copies travel together, and a SHA-256 digest of each one shows a change made after packing. The digests say nothing about whether the Markdown matches the PDF: the author packs both, and [cvfile.org/view](https://cvfile.org/view/) compares them.
 
 ## Why .cv exists
 
-You finish your resume, then you export a PDF for recruiters, paste plain text into ATS forms, drop Markdown into a GitHub profile, and embed HTML on your site. Two months later you edit one of them. Now four versions disagree, three are stale, and you cannot tell which one a recruiter is actually reading.
+You finish your resume, then you export a PDF for recruiters, paste plain text into ATS forms, drop Markdown into a GitHub profile, and embed HTML on your site. Two months later you edit one of them. The four versions now disagree, and you cannot tell which one a recruiter reads.
 
-`.cv` collapses those four artifacts into one. The reasons this matters now:
+`.cv` carries those four copies in one file. The reasons this matters now:
 
-- Recruiters increasingly read resumes through AI assistants that want clean text, not OCR scraped from a layout PDF.
-- ATS parsers reject the formatting recruiters liked; `.cv` gives them a textual payload inside the same file as the printable version.
+- Recruiters increasingly read resumes through AI assistants that work from clean text.
+- ATS parsers lose the reading order of designed layouts; `.cv` gives them the text inside the same file as the printable version.
 - RAG pipelines re-tokenize and re-embed every PDF they index; `.cv` ships the vectors already computed.
-- It is an open standard with no vendor, no proprietary viewer, and no paywall on the basics.
+- The specification and the tools are open source.
 
 ## How it works
 
@@ -77,7 +77,8 @@ On the web, a single URL serves the right representation by **content negotiatio
 
 ```bash
 # CLI: single Go binary, no Node or Python required
-brew tap cvfile/tap && brew install cv
+brew trust cvfile/tap && brew install cvfile/tap/cv
+cv associate                  # once: a double click opens .cv files in your PDF viewer
 
 # JavaScript / TypeScript (Node and browser)
 pnpm add @cvfile/sdk          # core: pack, extract, inspect, validate
@@ -167,22 +168,22 @@ app.use(cvHandler({ root: './public' }));
 
 ## Use cases
 
-**Job seeker.** Export `resume.cv` once and upload the same file to Workday, Greenhouse, Lever, LinkedIn, and your portfolio, and email it to a recruiter. The recruiter sees your design; the ATS reads the Markdown copy and fills fields correctly. Update the file once and every host is current.
+**Job seeker.** Paste your resume at [cvfile.org/create](https://cvfile.org/create/), add its PDF and download `resume.cv`. Send it to a recruiter or publish it on your site: the recruiter sees your design, and software reads the Markdown copy. Application forms that accept only `.pdf` or `.docx` refuse the `.cv` extension today.
 
-**Recruiter with an AI copilot.** A sourcing tool that ingests thousands of resumes reads the embedded Markdown and precomputed vectors directly instead of OCRing layouts and paying to re-embed. Search returns the right candidates faster and cheaper.
+**Recruiter with an AI copilot.** A sourcing tool that ingests thousands of resumes reads the embedded Markdown and precomputed vectors, which saves the OCR and embedding passes.
 
 **Careers page.** Drop `<cv-embed src="/team/jane.cv">` into a team page. It renders the PDF for humans and exposes clean, indexable text in the light DOM for search engines and ATS crawlers.
 
-**Freelance bio under content negotiation.** Host `bio.cv` at a stable URL. Browsers get the visual PDF; `ClaudeBot` or `GPTBot` requesting `text/markdown` get accurate Markdown from the same URL, so AI agents quote correct text instead of OCR noise.
+**Freelance bio under content negotiation.** Host `bio.cv` at a stable URL. Browsers get the visual PDF; `ClaudeBot` or `GPTBot` requesting `text/markdown` get accurate Markdown from the same URL, so AI agents quote the text you wrote.
 
-**Bilingual resume.** French and English copies live in one file as alternate payloads. A French employer's tool reads the French copy; a US recruiter's tool reads the English copy. You version one file.
+**Bilingual resume.** French and English copies live in one file as alternate payloads. A French employer's tool reads the French copy, and a US recruiter's tool reads the English one.
 
 ## .cv vs the alternatives
 
 | Need | Plain PDF | Four separate files | `.cv` |
 | :--- | :--- | :--- | :--- |
 | Looks right for humans | yes | yes | yes |
-| Clean text for ATS | OCR, lossy | yes, if kept in sync | yes, in the same file |
+| Clean text for ATS | OCR, lossy | yes, if updated together | yes, in the same file |
 | Web embed with indexable text | no | manual | one tag |
 | Precomputed AI search vectors | no | no | yes |
 | One source of truth | yes | no, drifts | yes |
@@ -198,7 +199,7 @@ app.use(cvHandler({ root: './public' }));
 | `@cvfile/viewer-web` | npm | `<cv-embed>` Lit component (PDF / Markdown / HTML tabs, lazy PDF.js) |
 | `@cvfile/mcp` | source (npm release pending) | MCP server: list, validate, read, pack, and semantic search over local .cv files from AI agents |
 | `cvfile` | PyPI | full Python SDK + `cvfile.embed` + `cvfile.server` (ASGI / WSGI) |
-| `cv` CLI | Homebrew / Scoop (WinGet planned) | single Go binary: pack, inspect, extract, validate, search |
+| `cv` CLI | Homebrew / Scoop (WinGet planned) | single Go binary: pack, inspect, extract, validate, search, associate |
 | Go SDK | `go get` | pack, extract, inspect, validate + `net/http` middleware |
 | `langchain-cvfile` | PyPI | LangChain document loader (loads text + per-chunk vectors) |
 | `llama-index-readers-cvfile` | PyPI | LlamaIndex reader |
@@ -238,10 +239,10 @@ Integrity digests are verified on read and validation fails on mismatch. The web
 ## FAQ
 
 **What is the `.cv` file format?**
-An open resume format: a PDF/A-3u file that also carries a Markdown copy, an HTML copy, a JSON Resume copy, and precomputed BGE-M3 embeddings as embedded attachments, all kept in sync inside one file.
+An open resume format: a PDF/A-3u file that also carries a Markdown copy, an HTML copy, a JSON Resume copy, and precomputed BGE-M3 embeddings as embedded attachments.
 
 **Does a `.cv` file open in a normal PDF reader?**
-Yes. The visual layer is a standard PDF/A-3u, so Preview, Adobe Reader, Chrome, and any PDF reader from the last fifteen years open it by double click.
+Yes. The visual layer is a standard PDF/A-3u, so Preview, Adobe Reader, Chrome and other PDF readers display it. For a double click to work, the computer has to know that `.cv` is a PDF type: `cv associate` declares it on macOS, Windows and Linux. With nothing installed, open the file at [cvfile.org/view](https://cvfile.org/view/) or drop it into a browser tab.
 
 **How is `.cv` different from a normal PDF resume?**
 A normal PDF only has the visual layer; tools must OCR it to get text. A `.cv` file carries clean text, HTML, structured JSON, and AI search vectors inside the same file, so ATS and AI tools read accurate data with no OCR.
@@ -259,7 +260,7 @@ Yes. The reference code is Apache 2.0 and the specification is CC BY 4.0. There 
 JavaScript/TypeScript, Python, and Go SDKs; a CLI; a web component; HTTP content-negotiation middleware for Express, Fastify, Hono, ASGI (FastAPI/Starlette), WSGI (Flask/Django), and Go `net/http`; and LangChain, LlamaIndex, and Haystack loaders.
 
 **How do I create a `.cv` file?**
-Use `@cvfile/sdk` (JavaScript), `cvfile` (Python), or the Go SDK to `pack` a PDF together with its Markdown/HTML/JSON copies and optional embeddings, or run `cv pack` from the CLI.
+Paste your resume at [cvfile.org/create](https://cvfile.org/create/) and add its PDF. In code, use `@cvfile/sdk` (JavaScript), `cvfile` (Python), or the Go SDK to `pack` a PDF together with its Markdown/HTML/JSON copies and optional embeddings, or run `cv pack` from the CLI.
 
 ## Project status
 

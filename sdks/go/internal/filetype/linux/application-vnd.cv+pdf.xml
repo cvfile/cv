@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <!-- A subclass of application/pdf: the default PDF viewer opens .cv files. The type has no magic rule, since
+       its bytes start like those of any PDF and a rule on them would claim every PDF without an extension. -->
+  <mime-type type="application/vnd.cv+pdf">
+    <comment>.cv resume</comment>
+    <comment xml:lang="fr">CV au format .cv</comment>
+    <sub-class-of type="application/pdf"/>
+    <generic-icon name="x-office-document"/>
+    <glob pattern="*.cv"/>
+  </mime-type>
+</mime-info>

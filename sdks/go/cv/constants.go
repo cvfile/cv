@@ -3,7 +3,7 @@ package cv
 
 // Version is the release version of this SDK package, distinct from the
 // .cv spec version it implements (SpecVersion).
-const Version = "0.3.1"
+const Version = "0.3.2"
 
 // Spec version emitted by this SDK.
 const SpecVersion = "1.0"

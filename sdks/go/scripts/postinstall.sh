@@ -1,7 +1,5 @@
 #!/bin/sh
-# Refresh the system MIME and desktop databases so the .cv file
-# association we just installed becomes active immediately. Both
-# tools are missing on minimal containers and headless servers, so
-# tolerate failure rather than blocking the install.
+# Refresh the system MIME database so the .cv file type the package installs
+# is active at once. The tool is missing on minimal containers and headless
+# servers, so a failure leaves the install in place.
 update-mime-database /usr/share/mime || true
-update-desktop-database /usr/share/applications || true

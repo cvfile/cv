@@ -28,6 +28,7 @@
     "pdfjs-dist": "^4.7.76",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "turndown": "^7.2.5",
     "zod": "^3.25.0"
   },
   "devDependencies": {
@@ -36,6 +37,7 @@
     "@types/node": "^22.10.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "@types/turndown": "^5.0.6",
     "esbuild": "^0.27.0",
     "eslint": "^9.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",

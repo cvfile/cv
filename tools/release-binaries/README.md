@@ -8,8 +8,8 @@ GoReleaser config lives at `sdks/go/.goreleaser.yml` and produces:
 - SHA-256 checksums + SBOMs.
 - Auto-generated Homebrew formula in the `cvfile/homebrew-tap` repo.
 - Auto-generated Scoop manifest in the `cvfile/scoop-bucket` repo.
-- `.deb` / `.rpm` / `.apk` packages with the file-association payloads
-  from `tools/installer-payloads/linux/` baked in.
+- `.deb` / `.rpm` / `.apk` packages with the `.cv` file type of
+  `sdks/go/internal/filetype/linux/`, which `cv associate` also installs.
 
 ## Per-release checklist
 
@@ -27,7 +27,7 @@ GoReleaser config lives at `sdks/go/.goreleaser.yml` and produces:
    ```
    Requires `GITHUB_TOKEN` (with repo scope) and (for code signing
    on macOS) `MACOS_CERTIFICATE` / `MACOS_CERTIFICATE_PWD`.
-3. **WinGet** is *not* automated. The three manifest templates in
+3. **WinGet** is manual. The three manifest templates in
    `winget/` follow Microsoft's canonical filenames (`cvfile.cv.yaml`,
    `cvfile.cv.installer.yaml`, `cvfile.cv.locale.en-US.yaml`), so they
    drop straight into a winget-pkgs PR. After release:

@@ -6,7 +6,7 @@
 
 - [Home](https://cvfile.org/): what the .cv format is and why it exists
 - [Specification](https://cvfile.org/spec/): the normative .cv 1.0 file format specification
-- [Create](https://cvfile.org/create/): build a .cv file in the browser from a PDF resume and its Markdown copy, which the visitor's own AI can draft
+- [Create](https://cvfile.org/create/): build a .cv file in the browser from a pasted resume and its PDF; the visitor's own AI can draft the text from the PDF
 - [View](https://cvfile.org/view/): open, validate and inspect any .cv file in the browser, and ask the visitor's own AI about it
 - [Install](https://cvfile.org/install/): install the CLI and SDKs (npm, PyPI, Go, Homebrew, Scoop)
 - [Ecosystem](https://cvfile.org/ecosystem/): integrations, framework loaders, and tooling
