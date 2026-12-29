@@ -39,20 +39,15 @@ export interface DirectorySearchResult {
 interface LoadedCv {
   file: string;
   payload: EmbeddingsPayload;
-  markdown: string;
+  /** UTF-8, because the chunk offsets of embeddings.cbor count bytes (spec §5.1). */
+  markdown: Buffer;
 }
 
 export async function searchDirectory(opts: DirectorySearchOptions): Promise<DirectorySearchResult> {
   const files = await listCvFiles(opts.directory, opts.recursive ?? true);
   const k = opts.k ?? 5;
 
-  const loaded: LoadedCv[] = [];
-  const skipped: { file: string; reason: string }[] = [];
-  for (const file of files) {
-    const outcome = await loadOneCv(file);
-    if ('reason' in outcome) skipped.push({ file, reason: outcome.reason });
-    else loaded.push(outcome);
-  }
+  const { loaded, skipped } = await loadAll(files);
 
   const model = opts.model ?? dominantModel(loaded);
   if (!model) return { model: '', hits: [], searchedFiles: 0, skipped };
@@ -69,18 +64,31 @@ export async function searchDirectory(opts: DirectorySearchOptions): Promise<Dir
       continue;
     }
     searchedFiles += 1;
-    for (const h of searchSemantic(cv.payload, queryVector, { model, k })) {
-      hits.push({
-        file: cv.file,
-        score: h.score,
-        chunkId: h.chunkId,
-        text: cv.markdown.slice(h.textOffset, h.textOffset + h.textLength).trim(),
-      });
-    }
+    hits.push(...rankChunks(cv, queryVector, model, k));
   }
 
   hits.sort((a, b) => b.score - a.score);
   return { model, hits: hits.slice(0, k), searchedFiles, skipped };
+}
+
+async function loadAll(files: string[]): Promise<{ loaded: LoadedCv[]; skipped: DirectorySearchResult['skipped'] }> {
+  const loaded: LoadedCv[] = [];
+  const skipped: DirectorySearchResult['skipped'] = [];
+  for (const file of files) {
+    const outcome = await loadOneCv(file);
+    if ('reason' in outcome) skipped.push({ file, reason: outcome.reason });
+    else loaded.push(outcome);
+  }
+  return { loaded, skipped };
+}
+
+function rankChunks(cv: LoadedCv, queryVector: Float32Array, model: string, k: number): DirectorySearchHit[] {
+  return searchSemantic(cv.payload, queryVector, { model, k }).map((hit) => ({
+    file: cv.file,
+    score: hit.score,
+    chunkId: hit.chunkId,
+    text: cv.markdown.toString('utf8', hit.textOffset, hit.textOffset + hit.textLength).trim(),
+  }));
 }
 
 async function loadOneCv(file: string): Promise<LoadedCv | { reason: string }> {
@@ -88,7 +96,7 @@ async function loadOneCv(file: string): Promise<LoadedCv | { reason: string }> {
     const bytes = await readFile(file);
     const payload = await extractEmbeddingsParsed(bytes);
     if (!payload || payload.spaces.length === 0) return { reason: 'no embeddings payload' };
-    const markdown = (await extractMarkdown(bytes)) ?? '';
+    const markdown = Buffer.from((await extractMarkdown(bytes)) ?? '', 'utf8');
     return { file, payload, markdown };
   } catch (err) {
     return { reason: err instanceof Error ? err.message : String(err) };

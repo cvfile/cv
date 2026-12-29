@@ -23,6 +23,6 @@ export interface EmbeddingBackendOptions {
   metric?: EmbeddingMetric;
 }
 
-/** Recommended default per spec §5: BAAI BGE-M3, MIT, multilingual, 1024-dim. */
-export const DEFAULT_MODEL = 'Xenova/bge-m3';
+/** Recommended model per spec §5.2: MIT, multilingual, 1024-dim. */
+export const DEFAULT_MODEL = 'BAAI/bge-m3';
 export const DEFAULT_MODEL_DIMENSION = 1024;

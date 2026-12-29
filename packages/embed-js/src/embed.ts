@@ -9,7 +9,7 @@ import { createTransformersBackend } from './transformers-backend.js';
 import { DEFAULT_MODEL, type EmbeddingBackend } from './types.js';
 
 export interface EmbedOptions {
-  /** HF model id; defaults to BGE-M3 (Xenova/bge-m3). */
+  /** HF model id; defaults to BAAI/bge-m3. */
   model?: string;
   /** Pinned model revision; recorded in the payload for reproducibility. */
   modelRevision?: string;
