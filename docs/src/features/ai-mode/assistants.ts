@@ -67,7 +67,8 @@ const CREATE: AssistantConfig = {
     'name, then the title, city, phone, email and links the PDF gives, ## for sections (Summary, Experience,',
     'Education, Skills), ### for each role or school, dates in italics with *, every role, date and bullet kept,',
     'no table, no emoji, nothing the PDF does not say, and the primary language as a BCP 47 tag. When the result',
-    'lists pdfLinesNotInDraft that belong to the resume, add them and call the tool again. Then tell the visitor to review the draft and click Build.',
+    'lists pdfLinesNotInDraft that belong to the resume, add them and call the tool again. Then tell the visitor to',
+    'review the draft and click Build.',
   ),
   createTools: () => new PageToolSource(CREATE_TOOLS),
 };
