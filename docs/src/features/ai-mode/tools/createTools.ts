@@ -1,12 +1,12 @@
 // The page tools of /create/: read the text of the PDF the visitor dropped, and write the Markdown draft into
-// the builder's editor. The draft may not add a web or email address the PDF does not hold, and the Build
-// button stays the visitor's click.
+// the builder's editor. The draft may not add a web or email address the PDF does not hold, nor drop an email
+// address it holds, and the Build button stays the visitor's click.
 
 import { writeDraft } from '../../create/draftEditor.ts';
 import { droppedPdf } from '../files/droppedFiles.ts';
 import type { DroppedFile } from '../files/droppedFiles.ts';
 import { pdfPageTexts } from '../files/pdfText.ts';
-import { compareWithPdf } from '../files/textComparison.ts';
+import { compareWithPdf, missingFromDraft } from '../files/textComparison.ts';
 import { countDraftFilled } from '../siteEvents.ts';
 import type { PageTool } from './pageToolSource.ts';
 
@@ -50,10 +50,16 @@ function draftArguments(args: Record<string, unknown>) {
 
 export async function fillMarkdownDraft(args: Record<string, unknown>) {
   const { markdown, language } = draftArguments(args);
-  const comparison = compareWithPdf(markdown, (await pdfPageTexts(currentPdf().bytes)).join('\n'));
+  const pdfText = (await pdfPageTexts(currentPdf().bytes)).join('\n');
+  const comparison = compareWithPdf(markdown, pdfText);
   if (comparison.addressesNotInPdf.length) {
     throw new Error(`The draft gives addresses the PDF does not hold: ${comparison.addressesNotInPdf.join(', ')}. `
       + 'Write only what the PDF says.');
+  }
+  const missing = missingFromDraft(markdown, pdfText);
+  if (missing.emails.length) {
+    throw new Error(`The draft leaves out ${missing.emails.join(', ')}. Add the contact line of the PDF under the `
+      + 'name, with the job title, city, phone, email and links it gives, and call this tool again.');
   }
   writeDraft(markdown, language);
   countDraftFilled();
@@ -63,6 +69,7 @@ export async function fillMarkdownDraft(args: Record<string, unknown>) {
     lines: markdown.split('\n').length,
     headings: markdown.match(/^#{1,3} .+$/gm)?.slice(0, 20) ?? [],
     linesNotInPdf: comparison.linesNotInPdf,
+    pdfLinesNotInDraft: missing.lines,
   };
 }
 
@@ -81,9 +88,10 @@ const fillDraftTool: PageTool = {
   definition: {
     name: 'fill_markdown_draft',
     description: 'Write the Markdown copy of the resume into the builder\'s editor for the visitor to review, and '
-      + 'set its language. Write only what read_pdf_text returned: # for the name, ## for sections, ### for each '
-      + 'role or school, dates in italics, every bullet kept, no table, no commentary. An address the PDF does '
-      + 'not hold is refused. The visitor then clicks Build.',
+      + 'set its language. Write only what read_pdf_text returned: # for the name, then its title and '
+      + 'contact line, ## for sections, ### for each role or school, dates in italics, every bullet kept, no '
+      + 'table, no commentary. An address the PDF does not hold is refused, and so is a draft without the email '
+      + 'of the PDF. pdfLinesNotInDraft in the result lists what the draft left out. The visitor then clicks Build.',
     inputSchema: {
       type: 'object',
       properties: {

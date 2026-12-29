@@ -37,7 +37,11 @@ const VIEW: AssistantConfig = {
   title: 'Ask about this file',
   intro: 'The file\'s text goes to the AI account you connected. cvfile.org receives none of it.',
   placeholder: 'Ask about the open file',
-  suggestions: ['Is this file safe to open?', 'Does the Markdown match the PDF?', 'Which languages does this file carry?'],
+  suggestions: [
+    'Is this file safe to open?',
+    'Does the Markdown match the PDF?',
+    'Which languages does this file carry?',
+  ],
   system: instructions(
     'On this page the visitor opened a .cv file, often a candidate\'s resume a recruiter received.',
     'Call validate_cv first. Report each issue with its spec link, and say when markdownVsPdf finds Markdown lines',
@@ -60,9 +64,10 @@ const CREATE: AssistantConfig = {
   system: instructions(
     'On this page the visitor builds a .cv: they paste their resume text in step 01 and add its PDF in step 02.',
     'To draft the Markdown copy, call read_pdf_text, then fill_markdown_draft with the whole resume: # for the',
-    'name, ## for sections (Summary, Experience, Education, Skills), ### for each role or school, dates in',
-    'italics with *, every role, date and bullet kept, no table, no emoji, nothing the PDF does not say, and the',
-    'primary language as a BCP 47 tag. Then tell the visitor to review the draft and click Build.',
+    'name, then the title, city, phone, email and links the PDF gives, ## for sections (Summary, Experience,',
+    'Education, Skills), ### for each role or school, dates in italics with *, every role, date and bullet kept,',
+    'no table, no emoji, nothing the PDF does not say, and the primary language as a BCP 47 tag. When the result',
+    'lists pdfLinesNotInDraft that belong to the resume, add them and call the tool again. Then tell the visitor to review the draft and click Build.',
   ),
   createTools: () => new PageToolSource(CREATE_TOOLS),
 };

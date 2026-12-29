@@ -14,6 +14,7 @@ All notable changes to the `.cv` format and reference tooling are documented her
 - **MCP search returns the exact text of a chunk.** It cut the Markdown on characters, while the format counts UTF-8 bytes, so any accent before a chunk shifted its text.
 - **The sample file of cvfile.org carries real BGE-M3 vectors** in place of placeholders.
 - The CLI release writes to the Homebrew tap and the Scoop bucket with a deploy key of each.
+- **The AI draft of `/create/` keeps the contact line.** It could leave out the title, city and email under the name. A draft without the email of the PDF is now refused, and the page lists any other line of the PDF the draft leaves out.
 
 ## [0.3.2] (2026-12-29, Go and site)
 

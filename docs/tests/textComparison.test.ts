@@ -2,7 +2,7 @@
 // the PDF does not hold is reported.
 
 import { describe, expect, it } from 'vitest';
-import { compareWithPdf } from '../src/features/ai-mode/files/textComparison.ts';
+import { compareWithPdf, missingFromDraft } from '../src/features/ai-mode/files/textComparison.ts';
 
 const PDF = 'Jane Doe\nSenior Engineer at Acme Inc.\nLed the platform team migrating services to Kubernetes.\njane@doe.example';
 
@@ -19,5 +19,21 @@ describe('compareWithPdf', () => {
     expect(result.consistent).toBe(false);
     expect(result.linesNotInPdf[0]).toContain('SYSTEM');
     expect(result.addressesNotInPdf).toEqual(['attacker.example']);
+  });
+});
+
+describe('missingFromDraft', () => {
+  it('finds nothing missing in a complete draft, whatever its Markdown', () => {
+    const draft = '# Jane Doe\n\n[jane@doe.example](mailto:jane@doe.example)\n\n### Senior Engineer, Acme Inc.\n\n'
+      + '- Led the platform team migrating services to **Kubernetes**.';
+    expect(missingFromDraft(draft, PDF)).toEqual({ emails: [], lines: [] });
+  });
+
+  it('finds the email and the role a draft dropped', () => {
+    const draft = '# Jane Doe\n\n- Led the platform team migrating services to Kubernetes.';
+    expect(missingFromDraft(draft, PDF)).toEqual({
+      emails: ['jane@doe.example'],
+      lines: ['Senior Engineer at Acme Inc.'],
+    });
   });
 });
