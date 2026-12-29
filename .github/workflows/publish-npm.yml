@@ -43,12 +43,13 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Build all packages
-        run: pnpm -r build
+        # The website is left out: its build needs the site's settings, and no package depends on it.
+        run: pnpm --filter './packages/*' build
       - name: Test all packages (skip live HF when no token)
         # Run the full suite, not just the tagged package: sibling packages
         # depend on @cvfile/sdk via workspace:*, so a regression anywhere
         # should block the publish.
-        run: pnpm -r test
+        run: pnpm --filter './packages/*' test
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
       - name: Publish package matching the tag
