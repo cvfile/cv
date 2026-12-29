@@ -16,7 +16,7 @@ import (
 // The defaults deliberately mark a build that did not go through the
 // release pipeline, so a "-dev" version is never mistaken for a release.
 var (
-	version = "0.3.1-dev"
+	version = "0.3.2-dev"
 	commit  = "unknown"
 	date    = ""
 )

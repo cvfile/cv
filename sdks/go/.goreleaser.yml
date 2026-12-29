@@ -1,7 +1,7 @@
 # GoReleaser config for the cv CLI.
 # Cross-compiles to six targets and produces SBOMs + checksums + brew/scoop manifests.
 # Run from sdks/go after tagging:
-#   git tag sdks/go/v0.3.1
+#   git tag sdks/go/v0.3.2
 #   goreleaser release --clean
 
 version: 2
