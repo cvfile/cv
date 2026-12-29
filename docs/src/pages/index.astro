@@ -13,22 +13,22 @@ const FAQS = [
   {
     question: 'What is the .cv file format?',
     answer:
-      '.cv is an open file format for resumes. It is a valid PDF/A-3u file that bundles a designed PDF, a clean Markdown copy, a self-contained HTML rendering, and optional pre-computed BGE-M3 embeddings inside one file. Any PDF reader opens it visually; ATS systems and AI agents read the embedded Markdown directly.',
+      '.cv is an open file format for resumes. It is a valid PDF/A-3u file that bundles a designed PDF, a clean Markdown copy, a self-contained HTML rendering, and optional pre-computed BGE-M3 embeddings inside one file. Any PDF reader displays it, and software that supports .cv reads the embedded Markdown directly.',
   },
   {
     question: 'How is .cv different from JSON Resume, FRESH, or Europass?',
     answer:
-      'Those are pure data schemas (JSON or XML) that drop the visual artifact and require the consumer to render. .cv keeps the designer-controlled PDF intact and travels the JSON/Markdown/HTML alongside it as PDF Associated Files (ISO 32000-2 §14.13). A recruiter still opens a polished PDF; an ATS or LLM still reads clean text; both come from the same file.',
+      'Those are pure data schemas (JSON or XML) that drop the visual artifact and require the consumer to render. .cv keeps the designer-controlled PDF intact and travels the JSON/Markdown/HTML alongside it as PDF Associated Files (ISO 32000-2 §14.13). A recruiter opens the designed PDF, and a program reads the text from the same file.',
   },
   {
     question: 'Do I need a special viewer to open a .cv file?',
     answer:
-      'No. A .cv is a valid PDF. Preview, Adobe Reader, Chrome, every PDF reader shipped in the last fifteen years opens it normally and shows the visual layer. The additional payloads (Markdown, HTML, embeddings) are discoverable via standard PDF Associated Files mechanism.',
+      'No. A .cv is a valid PDF, so your PDF reader displays it. A computer first has to learn that .cv is a PDF type: install the CLI and run cv associate once, and a double click opens .cv files in your PDF reader. With nothing installed, open the file at cvfile.org/view or drop it into a browser tab.',
   },
   {
     question: 'Why are pre-computed embeddings inside the file?',
     answer:
-      'So that any third-party RAG pipeline indexing the file (LangChain, LlamaIndex, Haystack, custom vector DB) can skip the embedding API call entirely. Default model is BAAI BGE-M3 (MIT licensed, multilingual, 1024-dim, free). Producers may also ship vectors in proprietary spaces (OpenAI text-embedding-3-large, Voyage-3, Gemini-text-004) when they target a specific downstream stack.',
+      'So that any third-party RAG pipeline indexing the file (LangChain, LlamaIndex, Haystack, custom vector DB) can skip the embedding API call for the resume. Default model is BAAI BGE-M3 (MIT licensed, multilingual, 1024-dim, free). Producers may also ship vectors in proprietary spaces (OpenAI text-embedding-3-large, Voyage-3, Gemini-text-004) when they target a specific downstream stack.',
   },
   {
     question: 'What MIME type does a .cv file use?',
@@ -43,7 +43,7 @@ const FAQS = [
   {
     question: 'Can a job seeker create a .cv file?',
     answer:
-      'Two paths. (1) Use the in-browser builder at cvfile.org/create, fill a form, and download a .cv with PDF + Markdown payloads ready. (2) Install the CLI (brew install cvfile/tap/cv) and run cv pack with your existing PDF + Markdown.',
+      'Yes, in the browser at cvfile.org/create: paste your resume from Word, Google Docs or a web page, add its PDF and download the .cv. On the command line, cv pack does the same with a PDF and a Markdown file.',
   },
   {
     question: 'How can an ATS or LLM read the inside of a .cv file?',
@@ -80,7 +80,7 @@ const PATHS = [
     n: '02',
     tag: 'Job seekers',
     title: 'I am writing my resume.',
-    body: 'Fill a form, download one .cv file, upload it to Workday, Greenhouse, Lever, LinkedIn or your own site. One file, every audience, never out of sync.',
+    body: 'Paste your resume, add its PDF and download one .cv file to send or to publish on your own site.',
     href: '/create/',
     cta: 'Create your .cv',
   },
@@ -88,7 +88,7 @@ const PATHS = [
     n: '03',
     tag: 'ATS / CRM / Recruiters',
     title: 'I run a hiring platform.',
-    body: 'Drop in the server middleware for Express, Fastify, Hono, FastAPI, Django or Go. Content negotiation hands your crawler clean text. The wrapper stays invisible.',
+    body: 'Drop in the server middleware for Express, Fastify, Hono, FastAPI, Django or Go. Content negotiation hands your crawler the resume text.',
     href: '/install/',
     cta: 'Read the integration',
   },
@@ -106,12 +106,12 @@ const PATHS = [
       <p class="hero__status" data-rise style="--d: 0ms">
         <span>Spec cv 1.0</span><i></i><span>Apache 2.0</span><i></i><span>IANA media type</span>
       </p>
-      <h1 data-rise style="--d: 60ms">One file.<br />Three readers.<br />One source of truth.</h1>
+      <h1 data-rise style="--d: 60ms">One resume file for people and software.</h1>
       <p class="lede" data-rise style="--d: 140ms">
         <code>.cv</code> is the open file format for resumes. A single PDF/A-3u
         that carries a designed PDF, a clean Markdown copy, an HTML rendering,
-        and pre-computed BGE-M3 vectors. It opens in any PDF reader on day one;
-        machines read the text inside without OCR.
+        and pre-computed BGE-M3 vectors. Any PDF reader
+        displays it, and software reads the text inside without OCR.
       </p>
       <div class="cta-row" data-rise style="--d: 220ms">
         <a href="/create/" class="btn btn--primary">Create your .cv <span class="arrow">→</span></a>
@@ -145,7 +145,7 @@ const PATHS = [
       <div class="schem__rule schem__rule--bottom">
         <span class="label">XMP · cv: namespace</span><span class="label">SHA-256 per payload</span>
       </div>
-      <figcaption class="label" data-rise style="--d: 740ms">Fig.1 · one container, every copy verified in sync</figcaption>
+      <figcaption class="label" data-rise style="--d: 740ms">Fig.1 · one container, a digest for every copy</figcaption>
     </figure>
   </section>
 
@@ -178,16 +178,15 @@ const PATHS = [
     <div class="block">
       <div class="block__marg"><span class="sec">§02</span><span class="label">Rationale</span></div>
       <div class="block__body">
-        <h2>Four artifacts drift. One file does not.</h2>
+        <h2>One file replaces the copies people keep by hand.</h2>
         <p>
           Today a person sends three different artifacts to three different
           audiences: a polished PDF to recruiters, a Markdown copy to ATS
-          systems, a web bio for their site. They fall out of sync within weeks.
-          AI tools re-OCR and re-embed the same documents over and over.
+          systems, a web bio for their site. The copies fall out of sync,
+          and AI tools run OCR and embeddings again on each one.
         </p>
         <p>
-          <code>.cv</code> collapses them into one. One file, one source of
-          truth, opens in any PDF reader on day one. Bots that ask for
+          <code>.cv</code> carries them in one file. Bots that ask for
           <code>text/markdown</code> get the Markdown back. RAG pipelines that
           recognise the format read precomputed BGE-M3 vectors directly instead
           of re-embedding.
@@ -201,7 +200,7 @@ const PATHS = [
     <div class="block">
       <div class="block__marg"><span class="sec">§03</span><span class="label">Comparison</span></div>
       <div class="block__body">
-        <h2>Schemas drop the design. PDFs drop the text. <code>.cv</code> keeps both.</h2>
+        <h2><code>.cv</code> carries the design and the text.</h2>
         <div class="table-scroll">
           <table class="spec-table">
             <thead>
@@ -216,7 +215,7 @@ const PATHS = [
             <tbody>
               <tr class="is-primary">
                 <td><code>.cv</code></td>
-                <td class="yes">yes</td><td class="yes">yes</td><td class="yes">yes</td><td class="yes">yes</td>
+                <td class="yes">yes</td><td class="yes">yes</td><td class="yes">yes</td><td class="yes">as a PDF</td>
               </tr>
               <tr>
                 <td>JSON Resume / FRESH</td>
@@ -232,7 +231,7 @@ const PATHS = [
               </tr>
               <tr>
                 <td>Plain PDF</td>
-                <td class="yes">yes</td><td class="no">OCR only</td><td class="no">no</td><td class="yes">yes</td>
+                <td class="yes">yes</td><td class="no">text layer, order lost</td><td class="no">no</td><td class="yes">yes</td>
               </tr>
             </tbody>
           </table>
@@ -241,17 +240,16 @@ const PATHS = [
     </div>
   </section>
 
-  <!-- ============ KILLER PROPERTY ============ -->
+  <!-- ============ CONTENT NEGOTIATION ============ -->
   <section class="sheet">
     <div class="block">
-      <div class="block__marg"><span class="sec">§04</span><span class="label">Invisible</span></div>
+      <div class="block__marg"><span class="sec">§04</span><span class="label">Negotiation</span></div>
       <div class="block__body">
-        <h2>The consumer never learns <code>.cv</code> exists.</h2>
+        <h2>One address answers every reader.</h2>
         <p>
-          A producer ships <strong>one</strong> file. The HTTP middleware reads
-          the <code>Accept</code> header and hands every consumer exactly the
-          representation it wants. The wrapper is producer-side convenience;
-          consumer-side it stays invisible.
+          A site publishes <strong>one</strong> file. The HTTP middleware reads
+          the <code>Accept</code> header and sends the representation the
+          reader asked for, so a reader needs no support for <code>.cv</code>.
         </p>
         <div class="negotiation">
           {[
@@ -277,7 +275,7 @@ const PATHS = [
     <div class="block">
       <div class="block__marg"><span class="sec">§05</span><span class="label">Hello, .cv</span></div>
       <div class="block__body">
-        <h2>Pack once. Read it any way you like.</h2>
+        <h2>Pack a file and read it back.</h2>
         <p class="plate-caption">terminal · cv command line</p>
         <pre><code>{`# Build a .cv from a markdown CV
 cv pack \\
@@ -287,7 +285,7 @@ cv pack \\
   --lang en \\
   -o resume.cv
 
-# Read it back any way you like
+# Read it back
 cv extract resume.cv --format md      # markdown stream
 cv inspect resume.cv --json           # XMP + payload metadata
 cv validate resume.cv --strict        # PDF/A-3u + cv-strict gate
@@ -305,7 +303,7 @@ cv search  resume.cv "kubernetes"     # semantic search via BGE-M3`}</code></pre
         <ol class="feat-list">
           <li><span>Stable spec at <a href="/spec/">cv-1.0</a>, frozen and versioned.</span></li>
           <li><span>Reference SDKs in <strong>JavaScript</strong>, <strong>Python</strong>, and <strong>Go</strong>.</span></li>
-          <li><span>Single-binary CLI: <code>cv extract / inspect / validate / search</code>.</span></li>
+          <li><span>Single-binary CLI: <code>cv pack / extract / inspect / validate / search / associate</code>.</span></li>
           <li><span><code>&lt;cv-embed&gt;</code> web component (Lit, ~10 KB shell, lazy PDF.js worker).</span></li>
           <li><span>Server middleware for Express, Fastify, Hono, FastAPI, Flask, Django, Go <code>net/http</code>.</span></li>
           <li><span>Optional BGE-M3 embedding generation (<code>@cvfile/embed</code>, <code>cvfile[embed]</code>).</span></li>

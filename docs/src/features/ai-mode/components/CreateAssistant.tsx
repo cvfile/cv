@@ -1,5 +1,5 @@
 // The draft assistant inline in step 02 of /create/: it reads the dropped PDF in the page and writes the
-// Markdown copy into the editor below it, on the visitor's own AI.
+// Markdown copy into the editor of step 01, on the visitor's own AI.
 
 import { useMemo, useState } from 'react';
 import { AiChatInline, AiConnectProvider } from '@tensorpass/aiconnect-react';

@@ -5,7 +5,18 @@ All notable changes to the `.cv` format and reference tooling are documented her
 ## [Unreleased]
 
 ### Added
+- **`docling-cvfile` 0.1.0** converts `.cv` files with Docling from the Markdown or HTML they embed, and hands every other file to Docling.
+- **`cv associate`** declares the `.cv` file type for the user's account on macOS, Windows and Linux, so a double click opens a `.cv` file in the user's PDF viewer. `cv associate --remove` takes the declaration away.
+- **`/create/` starts from a paste.** A copy from Word, Google Docs or a web page keeps its headings, lists, bold and links as Markdown.
 - **`@cvfile/mcp` 0.1.0, an MCP server for the format.** AI agents (Claude, Cursor, any MCP client) get five tools over local .cv files: `list_cvs`, `validate_cv`, `read_cv`, `search_cvs`, and `pack_cv`. Semantic search needs no database or index: every .cv file already carries its own vectors, so the server embeds only the query (hosted HF API when `HF_TOKEN` is set, local transformers otherwise), auto-detecting the corpus's embedding model. Run it with `npx -y @cvfile/mcp`.
+
+### Fixed
+- **The Linux packages open `.cv` files in the default PDF viewer.** Their desktop entry launched a `cvfile` program that no package installs, and their MIME rule matched the first bytes of every PDF, so a PDF without an extension was read as a `.cv`.
+- **The install commands work on Homebrew 7**, which refuses a formula of a third-party tap until `brew trust`.
+- `cv search --k` refuses a value below 1, and its previews no longer cut a character in half.
+
+### Removed
+- `tools/installer-payloads/`, whose templates `cv associate` replaces.
 
 ## [0.3.2] (2026-11-19, JavaScript)
 

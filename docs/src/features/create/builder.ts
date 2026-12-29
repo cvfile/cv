@@ -1,4 +1,4 @@
-// The builder of /create/: the PDF and Markdown the visitor gives, packed in the browser into one .cv file
+// The builder of /create/: the text the visitor pastes and their PDF, packed in the browser into one .cv file
 // with its HTML copy. The dropped PDF is shared with the AI mode's draft assistant, which reads its text in
 // the page; nothing reaches cvfile.org.
 
@@ -6,6 +6,7 @@ import { pack } from '@cvfile/sdk';
 import { droppedPdf } from '../ai-mode/files/droppedFiles.ts';
 import { countBuildAfterDraft } from '../ai-mode/siteEvents.ts';
 import { bindDropzone, downloadBytes } from './dropzone.ts';
+import { bindFormattedPaste } from './pastedMarkdown.ts';
 import { firstHeading, renderHtml } from './renderHtml.ts';
 
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -21,26 +22,11 @@ function bindPdf() {
   });
 }
 
-function bindMarkdown() {
-  const zone = byId('md-drop');
-  const label = byId('md-label');
+function bindText() {
   const editor = byId<HTMLTextAreaElement>('md-text');
-  bindDropzone(zone, byId<HTMLInputElement>('md-picker'), async (file) => {
-    const text = await file.text();
-    editor.value = text;
-    label.textContent = `${file.name} (${text.length} chars)`;
-    zone.classList.add('loaded');
-  });
-}
-
-function bindTabs() {
-  const tabs = document.querySelectorAll<HTMLButtonElement>('.tab');
-  tabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      tabs.forEach((other) => other.classList.toggle('active', other === tab));
-      byId('md-paste').hidden = tab.dataset.tab !== 'paste';
-      byId('md-drop-panel').hidden = tab.dataset.tab !== 'drop';
-    });
+  bindFormattedPaste(editor);
+  bindDropzone(editor, byId<HTMLInputElement>('md-picker'), async (file) => {
+    editor.value = await file.text();
   });
 }
 
@@ -67,7 +53,7 @@ function bindBuild() {
     const pdf = droppedPdf.get();
     const markdown = byId<HTMLTextAreaElement>('md-text').value.trim();
     if (!pdf || !markdown) {
-      status.textContent = pdf ? 'Paste or drop your Markdown first.' : 'Drop a PDF first.';
+      status.textContent = markdown ? 'Add your PDF first.' : 'Paste your resume first.';
       return;
     }
     button.disabled = true;
@@ -87,7 +73,6 @@ function bindBuild() {
 
 export function startBuilder() {
   bindPdf();
-  bindMarkdown();
-  bindTabs();
+  bindText();
   bindBuild();
 }

@@ -94,6 +94,9 @@ brews:
       bin.install "cv"
     test: |
       assert_match "cv ", shell_output("#{bin}/cv version")
+    caveats: |
+      To open .cv files in your PDF viewer with a double click, run once:
+        cv associate
 
 scoops:
   - name: cv
@@ -120,9 +123,8 @@ nfpms:
     license: "Apache-2.0"
     formats: [deb, rpm, apk]
     contents:
-      - src: ../../tools/installer-payloads/linux/cvfile.desktop
-        dst: /usr/share/applications/cvfile.desktop
-      - src: ../../tools/installer-payloads/linux/application-vnd.cv+pdf.xml
+      # Declares .cv as a subclass of application/pdf, so the default PDF viewer opens it.
+      - src: internal/filetype/linux/application-vnd.cv+pdf.xml
         dst: /usr/share/mime/packages/application-vnd.cv+pdf.xml
     scripts:
       postinstall: scripts/postinstall.sh

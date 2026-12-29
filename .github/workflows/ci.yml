@@ -79,8 +79,58 @@ jobs:
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
 
+  # A double click on a .cv file, on each system: cv associate, then the system's own answer to which program
+  # or type the file gets.
+  filetype:
+    name: .cv file type (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    env:
+      SAMPLE: docs/public/samples-src/jane-doe.cv
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v6
+        with:
+          go-version: "1.26"
+          cache-dependency-path: sdks/go/go.sum
+      - name: Declare the file type
+        working-directory: sdks/go
+        run: go run ./cmd/cv associate
+      - name: Linux reads the type as a PDF
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y -qq shared-mime-info libglib2.0-bin
+          gio info -a standard::content-type "$SAMPLE" | grep 'application/vnd.cv+pdf'
+          cp "$SAMPLE" sample-without-extension
+          gio info -a standard::content-type sample-without-extension | grep 'application/pdf'
+          mkdir -p ~/.local/share/applications
+          printf '[Desktop Entry]\nType=Application\nName=PDF viewer\nExec=true %%f\nMimeType=application/pdf;\n' \
+            > ~/.local/share/applications/pdf-viewer.desktop
+          update-desktop-database ~/.local/share/applications
+          gio mime application/vnd.cv+pdf | grep pdf-viewer.desktop
+      - name: macOS opens the file in Preview
+        if: runner.os == 'macOS'
+        run: |
+          swift -e 'import AppKit
+          let file = URL(fileURLWithPath: CommandLine.arguments.last!)
+          print(NSWorkspace.shared.urlForApplication(toOpen: file)?.path ?? "none")' "$SAMPLE" | grep Preview.app
+      - name: Windows gives the file the program of .pdf
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $class = (Get-ItemProperty 'HKCU:\Software\Classes\.cv').'(default)'
+          $command = (Get-ItemProperty "Registry::HKEY_CLASSES_ROOT\$class\shell\open\command").'(default)'
+          Write-Output "$class -> $command"
+          if (-not $command) { exit 1 }
+      - name: Take the declaration away
+        working-directory: sdks/go
+        run: go run ./cmd/cv associate --remove
+
   integrations:
-    name: Python integrations (langchain + llama-index + haystack)
+    name: Python integrations
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -88,6 +138,7 @@ jobs:
           - integrations/langchain-cvfile
           - integrations/llama-index-readers-cvfile
           - integrations/cvfile-haystack
+          - integrations/docling-cvfile
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v6

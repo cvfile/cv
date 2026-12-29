@@ -14,31 +14,30 @@ const jsonLd = graph([
 ---
 <Page
   title="Create your .cv file in the browser · cvfile.org"
-  description="Drop your existing PDF resume and Markdown copy. Get a spec-conformant .cv with PDF + Markdown + HTML + optional BGE-M3 embeddings. Runs entirely in your browser. No upload, no account."
+  description="Paste your resume from Word, Google Docs or a web page, add its PDF and download one .cv file that people and software both read. It runs in your browser, with no upload and no account."
 >
   <script type="application/ld+json" slot="head" set:html={jsonLd} />
 
   <div class="doc doc--narrow builder">
     <header class="page-head">
       <span class="kicker label">§01 / Create</span>
-      <h1>Make your <code>.cv</code> in the browser.</h1>
+      <h1>Paste your resume, get a <code>.cv</code>.</h1>
       <p>
-        Drop your <strong>PDF resume</strong> and a <strong>Markdown</strong>
-        copy. We pack them into one <code>.cv</code> file with a clean HTML
-        rendering and, if you want, semantic embeddings. Nothing reaches
-        cvfile.org. With the AI draft, your PDF's text goes to the AI account
-        you connected.
+        Copy your resume from Word, Google Docs or a web page and paste it here,
+        then add its <strong>PDF</strong>. Your browser packs both into one
+        <code>.cv</code> file. Nothing reaches cvfile.org. With the AI draft,
+        your PDF's text goes to the AI account you connected.
       </p>
     </header>
 
     <section class="step">
       <div class="step__num">01</div>
       <div class="step__body">
-        <h2 class="step__title">PDF</h2>
-        <label id="pdf-drop" class="dropzone">
-          <strong id="pdf-label">Drop your PDF here</strong>
-          <span class="dropzone__sub">or click to choose</span>
-          <input id="pdf-picker" class="visually-hidden-file" type="file" accept="application/pdf,.pdf" />
+        <h2 class="step__title" id="text-title">Text</h2>
+        <textarea id="md-text" rows="14" aria-labelledby="text-title" placeholder="Paste your resume here. Headings, lists, bold and links are kept as Markdown."></textarea>
+        <label class="file-link">
+          or choose a Markdown file
+          <input id="md-picker" class="visually-hidden-file" type="file" accept=".md,text/markdown,text/plain" />
         </label>
       </div>
     </section>
@@ -46,24 +45,16 @@ const jsonLd = graph([
     <section class="step">
       <div class="step__num">02</div>
       <div class="step__body">
-        <h2 class="step__title">Markdown</h2>
+        <h2 class="step__title">PDF</h2>
+        <label id="pdf-drop" class="dropzone">
+          <strong id="pdf-label">Drop your PDF here</strong>
+          <span class="dropzone__sub">or click to choose</span>
+          <input id="pdf-picker" class="visually-hidden-file" type="file" accept="application/pdf,.pdf" />
+        </label>
+        <p class="step__hint">Only have the PDF? Add it, then let your own AI write the text of step 01.</p>
         <CreateAssistant client:only="react">
-          <p slot="fallback" class="ai-fallback">No Markdown copy yet? The AI draft loads here.</p>
+          <p slot="fallback" class="ai-fallback">The AI draft loads here.</p>
         </CreateAssistant>
-        <div class="tabs">
-          <button type="button" class="tab active" data-tab="paste">Paste</button>
-          <button type="button" class="tab" data-tab="drop">Drop a .md file</button>
-        </div>
-        <div id="md-paste" class="tab-panel">
-          <textarea id="md-text" rows="10" placeholder="# Jane Doe&#10;&#10;## Experience&#10;&#10;### Senior Engineer · Acme Inc.&#10;*Jan 2023 to present*&#10;&#10;Led the platform team..."></textarea>
-        </div>
-        <div id="md-drop-panel" class="tab-panel" hidden>
-          <label id="md-drop" class="dropzone">
-            <strong id="md-label">Drop your .md here</strong>
-            <span class="dropzone__sub">or click to choose</span>
-            <input id="md-picker" class="visually-hidden-file" type="file" accept=".md,text/markdown,text/plain" />
-          </label>
-        </div>
       </div>
     </section>
 
@@ -125,6 +116,7 @@ const jsonLd = graph([
       background: var(--paper); color: var(--ink); font-family: var(--mono); font-size: 0.9rem; width: 100%;
     }
     :where(.step) textarea { line-height: 1.6; resize: vertical; }
+    :where(.step) textarea.over { border-color: var(--accent); }
     :where(.step) input:focus, :where(.step) textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 22%, transparent); }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); }
     @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
@@ -143,16 +135,9 @@ const jsonLd = graph([
     .dropzone.over { background: color-mix(in oklab, var(--accent) 8%, var(--paper)); border-color: var(--accent); }
     .dropzone.loaded { border-style: solid; border-color: var(--accent); background: color-mix(in oklab, var(--accent) 6%, var(--paper)); }
 
-    .tabs { display: flex; gap: var(--space-md); margin-bottom: var(--space-md); border-bottom: 1px solid var(--line); }
-    .tab {
-      background: transparent; border: 0; border-bottom: 2px solid transparent;
-      padding: var(--space-xs) 0; cursor: pointer; color: var(--ink-faint);
-      font-family: var(--mono); font-size: 0.76rem; letter-spacing: 0.04em; text-transform: uppercase;
-      transition: color 140ms;
-    }
-    .tab:hover { color: var(--ink-soft); }
-    .tab.active { color: var(--ink); border-bottom-color: var(--accent); }
-    .tab-panel[hidden] { display: none; }
+    .file-link { position: relative; width: fit-content; margin-top: var(--space-sm); cursor: pointer; text-decoration: underline; }
+    .file-link:hover, .file-link:focus-within { color: var(--ink); }
+    .step__hint { margin: var(--space-md) 0; font-size: 0.9rem; color: var(--ink-soft); }
 
     .cv-actions { display: flex; gap: var(--space-md); align-items: center; flex-wrap: wrap; margin-top: var(--space-xl); padding-top: var(--space-xl); border-top: 1px solid var(--line); }
     .btn--primary:disabled { opacity: 0.55; cursor: not-allowed; }
